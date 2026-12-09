@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Product Verification &amp; Special Offer Hub</title>
+<meta name="description" content="Independent review hub. Verify today's official discount and availability for ProDentim and GoHighLevel before you buy.">
+<style>
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#f8fafc; color:#0f172a; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
+  .box { max-width:640px; width:100%; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:32px; box-shadow:0 10px 25px rgba(0,0,0,0.05); }
+  .badge { display:inline-block; background:#dcfce7; color:#166534; font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:999px; margin-bottom:16px; }
+  h1 { font-size:1.75rem; line-height:1.25; margin:0 0 12px; color:#0f172a; }
+  p.sub { font-size:1.05rem; color:#475569; margin:0 0 24px; line-height:1.5; }
+  ul.bullets { list-style:none; padding:0; margin:0 0 28px; }
+  ul.bullets li { padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:0.98rem; color:#334155; display:flex; gap:10px; align-items:center; }
+  ul.bullets li::before { content:"✓"; color:#16a34a; font-weight:900; font-size:1.1rem; }
+  .cta { display:block; width:100%; text-align:center; background:#16a34a; color:#fff; text-decoration:none; font-weight:800; font-size:1.15rem; padding:18px; border-radius:10px; box-sizing:border-box; transition:0.2s; }
+  .cta:hover { background:#15803d; }
+  .footer { margin-top:20px; font-size:0.75rem; color:#94a3b8; text-align:center; }
+  .footer a { color:#94a3b8; }
+  .switch { margin-top:16px; font-size:0.85rem; color:#64748b; text-align:center; }
+  .switch a { color:#166534; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="box">
+  <span class="badge" id="p-badge">✓ OFFICIAL VERIFIED PARTNER OFFER</span>
+  <h1 id="p-title">Checking Official Discount Availability...</h1>
+  <p class="sub" id="p-sub">Please wait while we load the verified promotion details.</p>
+  <ul class="bullets" id="p-bullets"></ul>
+  <a href="#" class="cta" id="p-cta" onclick="trackAndGo(event)">Continue to Official Website -&gt;</a>
+  <p class="switch" id="p-switch"></p>
+  <div class="footer">Independent Consumer &amp; Software Review Hub. All trademarks belong to their respective owners.<br>
+  <a href="/privacy.html">Privacy Policy</a> &middot; <a href="/affiliate-disclosure.html">Affiliate Disclosure</a></div>
+</div>
+
+<script>
+// ============================================================================
+// SETUP — fill these in before deploy (see README.md). Do NOT commit real keys
+// to a public repo; for Vercel, prefer environment variables instead.
+// ============================================================================
+const SUPABASE_URL = "SUA_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "SUA_SUPABASE_ANON_KEY";
+
+// Fallback copy used only if Supabase is not configured or unreachable.
+// Keep in sync with the products table in supabase-setup.sql.
+const FALLBACK_PRODUCTS = {
+  "prodentim": {
+    headline: "ProDentim Official Store: Clinically Researched Oral Probiotic Candy",
+    subheadline: "Supports healthy teeth and gums with 3.5 billion probiotic strains. Check today's special bundle discount (Up to 50% OFF + 60-Day Money-Back Guarantee).",
+    bullets: [
+      "Unique blend of 3.5 billion probiotic strains and nutrients",
+      "100% Natural, Non-GMO, and FDA-Registered Facility in the USA",
+      "Free Shipping on 3 and 6-Bottle Packages + 2 Free Bonuses",
+      "Backed by a 100% 60-Day Ironclad Money-Back Guarantee"
+    ],
+    cta_text: "Verify Availability & Claim Official Discount ->",
+    affiliate_url: "COLE_AQUI_SEU_LINK_PRODENTIM"
+  },
+  "gohighlevel": {
+    headline: "Replace 12+ Expensive Marketing Tools With One AI-Powered Platform",
+    subheadline: "The #1 All-In-One CRM, Funnel Builder & AI Automation Suite for Agencies and Businesses. Start with an exclusive 14-Day Free Trial.",
+    bullets: [
+      "Unlimited Funnels, Websites, CRM & AI Conversation Bots",
+      "Replaces Calendly, HubSpot, ActiveCampaign, and ClickFunnels",
+      "Built-in WhatsApp, SMS, Email & Voice AI Follow-ups",
+      "Full White-Label SaaS Mode Included"
+    ],
+    cta_text: "Start Your Official 14-Day Free Trial Now ->",
+    affiliate_url: "https://www.gohighlevel.com/?fp_ref=diego-alcides-e497f7"
+  }
+};
+
+const params = new URLSearchParams(window.location.search);
+const slug = (params.get("offer") || "prodentim").toLowerCase();
+const source = params.get("src") || "google_ads";
+let targetUrl = "#";
+
+function renderProduct(p) {
+  document.getElementById("p-title").textContent = p.headline;
+  document.getElementById("p-sub").textContent = p.subheadline;
+  document.getElementById("p-cta").textContent = p.cta_text;
+  targetUrl = p.affiliate_url;
+  const ul = document.getElementById("p-bullets");
+  ul.innerHTML = "";
+  (p.bullets || []).forEach(function (b) {
+    const li = document.createElement("li");
+    li.textContent = b;
+    ul.appendChild(li);
+  });
+  const other = slug === "gohighlevel" ? "prodentim" : "gohighlevel";
+  const otherName = other === "gohighlevel" ? "GoHighLevel" : "ProDentim";
+  document.getElementById("p-switch").innerHTML =
+    'Looking for the other offer? See <a href="?offer=' + other + '&src=' + encodeURIComponent(source) + '">' + otherName + '</a>';
+}
+
+async function loadOffer() {
+  const fallback = FALLBACK_PRODUCTS[slug] || FALLBACK_PRODUCTS["prodentim"];
+  const supabaseConfigured = SUPABASE_URL && !SUPABASE_URL.startsWith("SUA_");
+  if (!supabaseConfigured) {
+    renderProduct(fallback);
+    return;
+  }
+  try {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/products?slug=eq." + encodeURIComponent(slug) + "&select=*", {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
+    });
+    const data = await res.json();
+    if (data && data.length > 0) {
+      renderProduct(data[0]);
+    } else {
+      renderProduct(fallback);
+    }
+  } catch (e) {
+    console.error(e);
+    renderProduct(fallback);
+  }
+}
+
+async function trackAndGo(e) {
+  e.preventDefault();
+  if (targetUrl === "#" || targetUrl.indexOf("COLE_AQUI") === 0) {
+    alert("This offer link has not been configured yet. Please check back soon.");
+    return;
+  }
+  const supabaseConfigured = SUPABASE_URL && !SUPABASE_URL.startsWith("SUA_");
+  if (supabaseConfigured) {
+    try {
+      await fetch(SUPABASE_URL + "/rest/v1/click_logs", {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ product_slug: slug, source: source, user_agent: navigator.userAgent })
+      });
+    } catch (err) { /* click tracking must never block the redirect */ }
+  }
+  window.location.href = targetUrl;
+}
+
+loadOffer();
+</script>
+</body>
+</html>
