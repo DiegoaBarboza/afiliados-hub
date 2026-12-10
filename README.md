@@ -1,8 +1,9 @@
 # Hub de afiliados — pré-venda (GitHub Pages, estático)
 
-Página de pré-venda estática em inglês para os 2 produtos oficiais do plano:
-`?offer=prodentim` (ProDentim, Nutra EUA, ~US$ 135/venda) e
-`?offer=gohighlevel` (GoHighLevel, SaaS/IA, 40% recorrente).
+Página de pré-venda estática em inglês para o produto atual, GoHighLevel
+(SaaS/IA, 40% recorrente): `?offer=gohighlevel` (também é o padrão quando não
+há `?offer=`). O ProDentim foi removido em 2026-12-09 porque o link de
+afiliado ainda não existe; ele volta quando o link chegar.
 Os textos dos produtos já estão embutidos no próprio `index.html` — não há
 banco de dados nem servidor. O Supabase foi descartado (plano grátis só
 permite 2 projetos e o Diego já tem 2); o log de cliques fica por conta dos
@@ -23,12 +24,12 @@ só o kit pronto para revisão e deploy.
 
 ## O que falta (depende do Diego)
 
-1. **Links de afiliado** — trocar os marcadores em `index.html` e no SQL:
-   - `COLE_AQUI_SEU_LINK_PRODENTIM` (Digistore24 ou ClickBank) — **pendente**
-   - GoHighLevel: **pronto** — `https://www.gohighlevel.com/?fp_ref=diego-alcides-e497f7` (conferido em 07/12)
+1. **Link do ProDentim** — produto removido do hub até o link existir
+   (Digistore24 ou ClickBank). Quando chegar, recolocar o bloco do ProDentim
+   em `index.html` e no `supabase-setup.sql`.
 2. **Hospedagem** — GitHub Pages, repositório `afiliados-hub` na conta do
    Diego. Grátis; domínio próprio pode ser apontado depois.
-3. **Domínio + e-mail de contato** — trocar `contato@SEU_DOMINIO` em
+3. **Domínio + e-mail de contato** — trocar `diegono@gmail.com` em
    `privacy.html` e `affiliate-disclosure.html` por um e-mail real
    (só quando houver domínio próprio; no GitHub Pages o endereço inicial é
    `https://DiegoaBarboza.github.io/afiliados-hub/`).
@@ -44,8 +45,8 @@ só o kit pronto para revisão e deploy.
    `privacy.html`, `affiliate-disclosure.html` e `README.md` na branch `main`.
 2. Em Settings → Pages → Build and deployment → Source: Deploy from a branch
    → Branch: `main` / `(root)`. Salve.
-3. Teste: abra `https://DiegoaBarboza.github.io/afiliados-hub/?offer=prodentim`
-   e `.../?offer=gohighlevel`; confira título, bullets e CTA.
+3. Teste: abra `https://DiegoaBarboza.github.io/afiliados-hub/` e
+   `.../?offer=gohighlevel`; confira título, bullets e CTA.
 4. Clique no CTA do GoHighLevel e confirme que abre o site oficial com o
    parâmetro `fp_ref=diego-alcides-e497f7`.
 5. Confira que `/privacy.html` e `/affiliate-disclosure.html` abrem.

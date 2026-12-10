@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Official Product Verification &amp; Special Offer Hub</title>
-<meta name="description" content="Independent review hub. Verify today's official discount and availability for ProDentim and GoHighLevel before you buy.">
+<meta name="description" content="Independent review hub. Verify today's official discount and availability for GoHighLevel before you buy.">
 <style>
   body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#f8fafc; color:#0f172a; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
   .box { max-width:640px; width:100%; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:32px; box-shadow:0 10px 25px rgba(0,0,0,0.05); }
@@ -44,19 +44,9 @@ const SUPABASE_ANON_KEY = "SUA_SUPABASE_ANON_KEY";
 
 // Fallback copy used only if Supabase is not configured or unreachable.
 // Keep in sync with the products table in supabase-setup.sql.
+// Single product for now: GoHighLevel. ProDentim was removed on 2026-12-09
+// because its affiliate link is not available yet; it returns when the link exists.
 const FALLBACK_PRODUCTS = {
-  "prodentim": {
-    headline: "ProDentim Official Store: Clinically Researched Oral Probiotic Candy",
-    subheadline: "Supports healthy teeth and gums with 3.5 billion probiotic strains. Check today's special bundle discount (Up to 50% OFF + 60-Day Money-Back Guarantee).",
-    bullets: [
-      "Unique blend of 3.5 billion probiotic strains and nutrients",
-      "100% Natural, Non-GMO, and FDA-Registered Facility in the USA",
-      "Free Shipping on 3 and 6-Bottle Packages + 2 Free Bonuses",
-      "Backed by a 100% 60-Day Ironclad Money-Back Guarantee"
-    ],
-    cta_text: "Verify Availability & Claim Official Discount ->",
-    affiliate_url: "COLE_AQUI_SEU_LINK_PRODENTIM"
-  },
   "gohighlevel": {
     headline: "Replace 12+ Expensive Marketing Tools With One AI-Powered Platform",
     subheadline: "The #1 All-In-One CRM, Funnel Builder & AI Automation Suite for Agencies and Businesses. Start with an exclusive 14-Day Free Trial.",
@@ -72,7 +62,7 @@ const FALLBACK_PRODUCTS = {
 };
 
 const params = new URLSearchParams(window.location.search);
-const slug = (params.get("offer") || "prodentim").toLowerCase();
+const slug = (params.get("offer") || "gohighlevel").toLowerCase();
 const source = params.get("src") || "google_ads";
 let targetUrl = "#";
 
@@ -88,14 +78,11 @@ function renderProduct(p) {
     li.textContent = b;
     ul.appendChild(li);
   });
-  const other = slug === "gohighlevel" ? "prodentim" : "gohighlevel";
-  const otherName = other === "gohighlevel" ? "GoHighLevel" : "ProDentim";
-  document.getElementById("p-switch").innerHTML =
-    'Looking for the other offer? See <a href="?offer=' + other + '&src=' + encodeURIComponent(source) + '">' + otherName + '</a>';
+  document.getElementById("p-switch").innerHTML = "";
 }
 
 async function loadOffer() {
-  const fallback = FALLBACK_PRODUCTS[slug] || FALLBACK_PRODUCTS["prodentim"];
+  const fallback = FALLBACK_PRODUCTS[slug] || FALLBACK_PRODUCTS["gohighlevel"];
   const supabaseConfigured = SUPABASE_URL && !SUPABASE_URL.startsWith("SUA_");
   if (!supabaseConfigured) {
     renderProduct(fallback);
